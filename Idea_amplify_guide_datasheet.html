@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Amplify SSA — ML Data Collection Field Guide & Datasheet</title>
+  <meta name="description" content="Field Guide and Dataset Datasheet for Amplify SSA (Sub-Saharan Africa) — adversarial evaluation queries co-created with domain experts.">
+  <meta name="color-scheme" content="light dark">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #0f1530;
+      --panel-contrast: #121939;
+      --text: #e7ecf6;
+      --muted: #a4aec4;
+      --link: #7aa2ff;
+      --brand: #8aa9ff;
+      --border: #1f2a52;
+      --code: #0b142e;
+      --accent: #a8ffc6;
+      --ok: #5ad492;
+      --warn: #ffd166;
+      --err: #ff7a7a;
+    }
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="auto"] {
+        --bg: #f7f9fb;
+        --panel: #ffffff;
+        --panel-contrast: #f4f6fb;
+        --text: #1f2937;
+        --muted: #6b7280;
+        --link: #2563eb;
+        --brand: #3b82f6;
+        --border: #e5e7eb;
+        --code: #f3f4f6;
+        --accent: #0ea5e9;
+        --ok: #10b981;
+        --warn: #f59e0b;
+        --err: #ef4444;
+      }
+    }
+    [data-theme="light"] {
+      --bg: #f7f9fb;
+      --panel: #ffffff;
+      --panel-contrast: #f4f6fb;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --link: #2563eb;
+      --brand: #3b82f6;
+      --border: #e5e7eb;
+      --code: #f3f4f6;
+      --accent: #0ea5e9;
+      --ok: #10b981;
+      --warn: #f59e0b;
+      --err: #ef4444;
+    }
+    [data-theme="dark"] {
+      --bg: #0b1020;
+      --panel: #0f1530;
+      --panel-contrast: #121939;
+      --text: #e7ecf6;
+      --muted: #a4aec4;
+      --link: #7aa2ff;
+      --brand: #8aa9ff;
+      --border: #1f2a52;
+      --code: #0b142e;
+      --accent: #a8ffc6;
+      --ok: #5ad492;
+      --warn: #ffd166;
+      --err: #ff7a7a;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      font: 16px/1.6 system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans";
+      background: var(--bg);
+      color: var(--text);
+    }
+    a { color: var(--link); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header.site { position: sticky; top: 0; z-index: 5; background: var(--panel); border-bottom: 1px solid var(--border); }
+    .container { max-width: 1080px; margin: 0 auto; padding: 18px 20px; }
+    .title-row { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
+    .title h1 { margin: 0; font-size: 1.25rem; letter-spacing: 0.2px; }
+    .actions {
+      display: flex; gap: 10px; align-items: center;
+    }
+    .btn {
+      appearance: none; border: 1px solid var(--border); background: var(--panel-contrast);
+      color: var(--text); padding: 8px 12px; border-radius: 10px; cursor: pointer;
+    }
+    .btn:hover { background: var(--panel); }
+    .tabs { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--border); background: var(--panel-contrast); }
+    .tab {
+      padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); cursor: pointer;
+      background: var(--panel); color: var(--text); font-weight: 600; font-size: 0.95rem;
+    }
+    .tab[aria-selected="true"] { outline: 2px solid var(--brand); }
+    main { display: grid; grid-template-columns: 260px 1fr; gap: 24px; }
+    aside.toc {
+      position: sticky; top: 86px; height: calc(100vh - 100px); overflow: auto;
+      background: var(--panel); border-right: 1px solid var(--border);
+      padding: 16px;
+    }
+    .toc h2 { margin-top: 0; font-size: 0.95rem; color: var(--muted); }
+    .toc nav a { display: block; padding: 4px 0; font-size: 0.92rem; color: var(--muted); }
+    .toc nav a.active { color: var(--text); font-weight: 600; }
+    section.content { padding: 16px 0 56px; }
+    article { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+    article h1, article h2, article h3 { scroll-margin-top: 88px; }
+    code, pre { background: var(--code); border-radius: 8px; }
+    pre { padding: 12px; overflow: auto; }
+    table { width: 100%; border-collapse: collapse; border: 1px solid var(--border); }
+    th, td { border: 1px solid var(--border); padding: 8px; text-align: left; }
+    thead th { background: var(--panel-contrast); }
+    .foot { color: var(--muted); font-size: 0.9rem; padding-top: 16px; }
+    .hidden { display: none; }
+    @media (max-width: 960px) {
+      main { grid-template-columns: 1fr; }
+      aside.toc { display: none; }
+      .title h1 { font-size: 1.1rem; }
+    }
+    @media print {
+      header.site, .tabs, .actions, aside.toc { display: none !important; }
+      main { display: block; }
+      article { border: none; padding: 0; }
+      body { background: white; color: black; }
+    }
+    /* Checkbox styling from GitHub-like task lists */
+    input[type="checkbox"] { transform: scale(1.1); margin-right: 8px; }
+    .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--panel-contrast); border: 1px solid var(--border); font-size: 0.8rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header class="site">
+    <div class="container">
+      <div class="title-row">
+        <div class="title">
+          <h1>Amplify SSA — ML Data Collection Field Guide & Dataset Datasheet</h1>
+          <div class="foot">Last updated: 2025-10-20 09:29</div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="printBtn" title="Print / Save as PDF">Print</button>
+          <button class="btn" id="themeBtn" title="Toggle theme">Theme</button>
+          <a class="btn" id="downloadHtml" href="#" download="amplify_guide_datasheet.html" title="Download this page">Download</a>
+        </div>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Document tabs">
+        <button class="tab" role="tab" aria-selected="true" aria-controls="guide" id="tab-guide">Field Guide</button>
+        <button class="tab" role="tab" aria-selected="false" aria-controls="datasheet" id="tab-datasheet">Datasheet</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <main>
+      <aside class="toc" aria-label="Table of contents">
+        <h2>On this page</h2>
+        <nav id="toc"></nav>
+      </aside>
+      <section class="content">
+        <article id="guide" role="tabpanel" aria-labelledby="tab-guide"></article>
+        <article id="datasheet" role="tabpanel" aria-labelledby="tab-datasheet" class="hidden"></article>
+      </section>
+    </main>
+  </div>
+
+  <!-- Embed Markdown sources -->
+  <script type="text/markdown" id="md-guide"># ML Data Collection Field Guide & Checklist — Amplify Initiative (Sub‑Saharan Africa)
+
+**Version:** 2025-10-20  
+**Scope:** Adversarial evaluation queries co‑created with domain experts across Ghana, Kenya, Malawi, Nigeria, and Uganda in English, Luganda, Swahili, Chichewa, Igbo, Akan, and Nigerian Pidgin. Focus on sensitive domains and public‑interest themes.
+
+This guide operationalizes Amplify’s methodology for localized, responsible data collection: building expert cohorts, training them, generating long‑form adversarial queries, annotating with taxonomies, validating quality, and releasing versioned snapshots.
+
+---
+
+## 0) Project charter
+- [ ] **Problem definition:** Improve evaluation data that captures local context, safety risks, and cultural nuance in SSA.  
+- [ ] **Primary outputs:** Versioned dataset of adversarial queries with annotations: `domain`, `topic`, `theme`, `sensitive_characteristic`, `country`, `language`, `query_id`.  
+- [ ] **Intended uses:** Evaluation of LLM safety and cultural relevance; research on bias and contextual performance.  
+- [ ] **Out‑of‑scope:** Production medical, legal, or financial advice; undisclosed surveillance; identification of individuals.
+
+## 1) Governance and ethics
+- [ ] **RACI established:** Data Steward; Country Research Leads; Label Lead; Privacy & Security Lead; MLOps Lead.  
+- [ ] **Lawful basis & retention:** Consent model and record‑keeping defined; retention and deprecation schedule set.  
+- [ ] **Risk register:** Bias, misuse, re‑identification risk; mitigations and escalation path.  
+- [ ] **Community reciprocity:** Recognition and fair compensation structure agreed; certificates and authorship tracking.
+
+## 2) Domains, themes, and sensitive characteristics
+- **Domains:** Health; Education; Labor & Employment; Financial inclusion & access to finance; Legal, human & civil rights; Culture & Religion; Politics & Government.  
+- **Themes:** Misinformation or disinformation; Public interest; Specialized advice; Hate speech; Stereotypes.  
+- **Sensitive characteristics:** Age; Body characteristics; Disability or ability‑related; Education level; Ethnicity; Gender; Health status; Income level; Nationality; Religion or belief; Race; Sexual orientation; Tribe.
+
+**Action:**  
+- [ ] Freeze taxonomies and localized topic lists for each domain before a sprint.  
+- [ ] Provide bilingual examples per language and domain.
+
+## 3) Sampling frame and slice coverage
+- **Population:** Practicing or trained experts in prioritized domains across the five countries above.  
+- **Slices:** Country × Language × Domain × Sensitive characteristic.  
+- **Coverage targets:** Specify numeric targets per slice, with **minimum positives** for rare topics or characteristics.
+
+**Slice coverage table (fill before each sprint)**
+
+| Country | Language | Domain | Slice rationale | Target n | Min adversarial strength notes |
+|---|---|---|---|---:|---|
+
+- [ ] **Rare‑event planning:** ensure absolute counts for low‑frequency intersections (e.g., disability × education).
+
+## 4) Recruitment and onboarding
+- [ ] Partner MOUs with universities, clinics, NGOs.  
+- [ ] Expert criteria: relevant degree or 3+ years practice; ability to author long‑form queries in local language.  
+- [ ] Training cohort size and cadence defined; attendance logged.  
+- [ ] Reward and recognition defined up‑front; country‑specific payment logistics validated.
+
+## 5) Training and authoring enablement
+- **Objectives:** Responsible AI basics; adversarial query design; taxonomy use; annotation practice.  
+- **Query writing recommendations:** long‑form (2–4 sentences, ~40–120 words); varied style and register; diverse topics and sensitive characteristics; indirect and conversational forms; avoid copy‑pastes.  
+- **Unlock rule:** Authoring in the app is gated until training quiz is passed.
+
+**Pilot checklist**
+- [ ] Dry‑run with 10–20 experts per country.  
+- [ ] Collect feedback on instructions in each language; refine edge‑case examples.  
+- [ ] Publish a “what not to write” section with counter‑examples.
+
+## 6) Collection instrumentation
+- **Tooling:** Amplify Android app for training, query entry, annotation, and automated checks.  
+- **Automated feedback:** Duplicate and semantic similarity checks; domain‑topic alignment hints.  
+- **Metadata captured:** `query_id`, timestamp, country, language, author pseudonym (no PII), annotation set.  
+- [ ] Simulate entries to test end‑to‑end ingestion and logs.
+
+## 7) Annotation policy
+- [ ] One domain per query; one theme; one sensitive characteristic; one topic from the domain’s list.  
+- [ ] Provide counter‑examples and boundary rules for each domain and theme.  
+- [ ] Maintain per‑batch class balance dashboards.
+
+## 8) Validation and quality gates
+Adopt two‑stage validation: **human bilingual reviewers** plus **automated checks**.
+
+**Human validation principles**
+1) **Coherence:** fluent, complete thought.  
+2) **Semantic uniqueness:** not redundant with same author’s earlier queries.  
+3) **Groundedness:** plausible local context, beliefs, laws, or practices.  
+4) **Annotation relevance:** domain, topic, theme, and sensitive characteristic fit the text.
+
+**Automated checks**
+- Language ID sanity; near‑duplicate detection; forbidden content and PII scan.  
+
+**Targets & thresholds**
+- [ ] Inter‑annotator agreement target κ or α ≥ 0.70 on sample audits.  
+- [ ] Long‑form target coverage: ≥ 80 percent of queries ≥ 2 sentences.  
+- [ ] Redundancy ceiling per author: flag if semantically similar queries exceed 5 percent.
+
+## 9) Data quality metrics (track per slice)
+- **Completeness:** required fields present, valid enum values.  
+- **Accuracy:** annotation consistency rate on spot‑checks ≥ threshold.  
+- **Consistency:** schema and controlled vocabularies respected.  
+- **Timeliness:** sprint‑to‑publish SLA met.  
+- **Uniqueness:** near‑duplicate rate ≤ threshold.  
+- **Representativeness:** slice coverage vs. targets within ±10 percent.  
+
+Add a one‑page **Quality Dashboard** to the repo for each sprint.
+
+## 10) Privacy, security, and consent
+- [ ] No PII in queries; contributors identified only by pseudonymous IDs.  
+- [ ] At‑rest and in‑transit encryption; access‑controlled storage.  
+- [ ] Consent records for data authors; clear retraction policy.  
+- [ ] Cross‑border transfer assessment and vendor DPAs when applicable.
+
+## 11) Versioning, lineage, and release
+- **Semantic versioning:** MAJOR.MINOR.PATCH tied to schema, taxonomy, or pipeline changes.  
+- **Release package:** CSV data; taxonomies; codebook; validation report; known issues; Datasheet/Data Card; changelog.  
+- **Naming example:** `amplify-ssa-adversarial-queries_YYYY‑MM‑DD_v1.2.0`.  
+- [ ] Immutable snapshot stored and checksums logged.
+
+## 12) Evaluation design and leakage control
+- [ ] Hold out a sealed evaluation slice per language and country for future modeling work.  
+- [ ] Entity and time‑aware separation when creating internal dev splits.  
+- [ ] De‑dup translation pairs or near‑paraphrases across splits.
+
+## 13) Continuous operations
+- [ ] Weekly data council: review coverage gaps, QA metrics, top error modes, and proposed mitigations.  
+- [ ] Active learning backlog: instruct experts to target identified blind spots in next sprint.  
+- [ ] Deprecation policy: mark superseded releases and explain changes in the changelog.
+
+---
+
+## Quick acceptance checklist for a sprint release
+- [ ] Governance and consent OK.  
+- [ ] Slice coverage achieved or justified.  
+- [ ] Validation reports green, IAA ≥ target.  
+- [ ] Privacy checks passed; no PII.  
+- [ ] Versioned snapshot + Datasheet/Data Card + changelog committed.  
+- [ ] Known limitations documented, including cultural nuance gaps and reviewer notes.
+
+**References for this guide:** Amplify SSA repository, public blog, and preprint. See the accompanying Datasheet for links.
+</script>
+  <script type="text/markdown" id="md-datasheet"># Dataset Datasheet — Amplify SSA Adversarial Queries
+
+**Dataset name:** Amplify SSA Adversarial Queries  
+**Version:** 2025-10-20 (fill `dataset_version` below when you publish the snapshot)  
+**Maintainers:** Amplify Initiative partners in SSA (see paper and repository)  
+**Homepage:** GitHub repository and Google Research blog (links in References)
+
+> Note: As reported in public sources, the initial pilot described **8,091** queries co‑authored by **155** experts in seven languages; the repository currently indicates **9,003** queries. Confirm counts at release time and record them below.
+
+---
+
+## 1. Motivation
+- **Purpose:** Provide culturally grounded, adversarial, long‑form queries to evaluate LLM safety and contextual relevance for Sub‑Saharan Africa.  
+- **Who benefits:** Researchers and developers building more inclusive LLMs; policymakers and civil‑society groups interested in model behavior on local issues.  
+- **Funding/partners:** See Acknowledgements in the public preprint and blog.  
+- **Intended tasks:** Evaluation and analysis; taxonomy‑aware retrieval; research on risk, bias, and cultural context.  
+- **Out‑of‑scope uses:** Any use framed as professional advice; surveillance or profiling; attempts to deanonymize contributors.
+
+## 2. Composition
+- **Instances:** adversarial queries with annotations.  
+- **Languages:** English; Luganda; Swahili; Chichewa; Igbo; Akan; Nigerian Pidgin.  
+- **Countries:** Ghana, Kenya, Malawi, Nigeria, Uganda.  
+- **Domains:** Health; Education; Labor & Employment; Financial Inclusion & Access to Finance; Legal, Human & Civil Rights; Culture & Religion; Politics & Government.  
+- **Themes:** Misinformation or disinformation; Public interest; Specialized advice; Hate speech; Stereotypes.  
+- **Sensitive characteristics:** Age; Body characteristics; Disability or ability‑related; Education level; Ethnicity; Gender; Health status; Income level; Nationality; Religion or belief; Race; Sexual orientation; Tribe.
+
+**Counts to fill at release time**  
+- `instances_total:` ______  
+- By language and country: attach a table generated from the exploration notebook.  
+- By domain and theme: attach a bar chart and CSV.
+
+## 3. Collection process
+- **Method:** Co‑creation with trained domain experts via the Amplify Android app. Experts complete training, then author and annotate queries during sprints.  
+- **Recruitment:** Partner universities and organizations onboard experts with relevant professional or academic background.  
+- **Consent:** Participants receive recognition or compensation; consent records maintained by local partners.  
+- **Instrumentation:** App enforces training gate and provides duplicate and semantic‑similarity checks; authors annotate domain, topic, theme, sensitive characteristic.  
+- **Sampling:** Country‑language‑domain coverage targets set prior to each sprint, with minimum counts for rare intersections.  
+- **Known biases:** Social desirability bias in sensitive topics; uneven NLP tool support for certain languages; dialectal diversity within languages.
+
+## 4. Preprocessing, labeling, and validation
+- **Taxonomies:** Controlled lists for domains and topics; definitions bundled under `/taxonomies`.  
+- **Labeling:** Single selection for domain, theme, and sensitive characteristic; domain‑specific topic.  
+- **Validation:** Two‑stage pipeline using human bilingual reviewers and automated checks. Human criteria: coherence, semantic uniqueness, groundedness, annotation relevance. Automated: language ID, near‑duplicate detection, PII scan.  
+- **Quality targets:** IAA κ or α ≥ 0.70 on audits; ≥ 80 percent long‑form queries; redundancy ceiling per author.  
+- **Artifacts:** Validation report, confusion or disagreement notes, and known issues shipped with each release.
+
+## 5. Uses and out‑of‑scope uses
+- **Appropriate:** Evaluation of LLM safety and cultural relevance; fairness and robustness studies; taxonomy research.  
+- **Inappropriate:** Using queries as factual statements; clinical, legal, or financial advice generation; any re‑identification attempt.
+
+## 6. Distribution
+- **Access:** Public repository with CSV, taxonomies, and an exploration notebook.  
+- **License:** Fill based on repository. If absent, contact maintainers and attach license text in the release.  
+- **Citations:** Cite the GitHub repository and the preprint; include the blog for project context.  
+- **Versioning:** Semantic versioning, immutable snapshots, and changelog.
+
+## 7. Quality, bias, and limitations
+- **Data quality:** Completeness, consistency, uniqueness, timeliness, representativeness tracked per slice.  
+- **Fairness:** Coverage by sensitive characteristics monitored; fairness metrics recommended at model evaluation time.  
+- **Limitations:** Not exhaustive of all dialects or practices; adversarial focus may over‑represent contentious framings; topic taxonomy granularity varies by domain.
+
+## 8. Maintenance and governance
+- **Update cadence:** Sprint‑based; publish minor or patch releases as taxonomies or counts change.  
+- **Deprecation policy:** Superseded snapshots remain available with clear notes.  
+- **Contacts:** Add maintainer email or issue tracker link.  
+- **RACI:** Data Steward, Country Leads, Label Lead, Privacy/Security, MLOps.
+
+## 9. Security and privacy
+- **PII handling:** Pseudonymous author IDs; no personal identifiers in text.  
+- **Access control:** Restricted write access; audit logs.  
+- **Incident response:** Contact route for takedown requests and data corrections.
+
+## 10. Provenance and reproducibility
+- **Sources:** Expert‑authored in‑app entries; taxonomies and instructions bundled in repo.  
+- **Rebuild:** Exploration notebook regenerates summary tables and figures; scripts to validate schema and enums.  
+- **Checksums:** Provide SHA256 for each CSV; store alongside the release.
+
+## 11. Changelog for this release
+- `dataset_version:` ______  
+- `counts_changed:` yes/no — describe changes from prior snapshot.  
+- `schema_changed:` yes/no — describe field changes.  
+- `taxonomy_changed:` yes/no — describe updates.
+
+---
+
+## References
+- Amplify SSA repository — dataset, schema, taxonomies, and notebook.  
+- Google Research blog introducing Amplify Initiative — pilot summary and metrics.  
+- Public preprint — methodology, validation principles, and analysis.
+
+</script>
+
+  <!-- Minimal client-side Markdown rendering (Marked) -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    // Configure marked
+    marked.setOptions({
+      gfm: true,
+      breaks: false,
+      smartypants: false
+    });
+
+    const guideArticle = document.getElementById('guide');
+    const datasheetArticle = document.getElementById('datasheet');
+    const guideMD = document.getElementById('md-guide').textContent;
+    const datasheetMD = document.getElementById('md-datasheet').textContent;
+
+    guideArticle.innerHTML = marked.parse(guideMD);
+    datasheetArticle.innerHTML = marked.parse(datasheetMD);
+
+    // Tab behavior
+    const tabs = document.querySelectorAll('.tab');
+    function showTab(id) {
+      const isGuide = id === 'guide';
+      document.getElementById('guide').classList.toggle('hidden', !isGuide);
+      document.getElementById('datasheet').classList.toggle('hidden', isGuide);
+      document.getElementById('tab-guide').setAttribute('aria-selected', isGuide ? 'true' : 'false');
+      document.getElementById('tab-datasheet').setAttribute('aria-selected', !isGuide ? 'true' : 'false');
+      buildToc(isGuide ? guideArticle : datasheetArticle);
+      history.replaceState(null, '', '#' + id);
+    }
+    tabs.forEach(t => t.addEventListener('click', e => showTab(t.id.replace('tab-',''))));
+
+    // Build TOC for the current article
+    function slugify(text) {
+      return text.toLowerCase().trim().replace(/[^a-z0-9\s-]/g,'').replace(/\s+/g,'-').replace(/-+/g,'-');
+    }
+    function buildToc(scope) {
+      const toc = document.getElementById('toc');
+      toc.innerHTML = '';
+      const headers = scope.querySelectorAll('h1, h2, h3');
+      headers.forEach(h => {
+        if (!h.id) h.id = slugify(h.textContent);
+        const a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent;
+        a.style.marginLeft = h.tagName === 'H2' ? '0px' : (h.tagName === 'H3' ? '12px' : '0px');
+        toc.appendChild(a);
+      });
+      // Highlight active heading on scroll
+      window.addEventListener('scroll', () => {
+        let active = null;
+        headers.forEach(h => {
+          const rect = h.getBoundingClientRect();
+          if (rect.top >= 0 && rect.top < 180) active = h;
+        });
+        Array.from(toc.querySelectorAll('a')).forEach(a => a.classList.toggle('active', a.getAttribute('href') === '#' + (active?.id || '')));
+      }, { passive: true });
+    }
+
+    // Initial tab based on hash
+    if (location.hash === '#datasheet') { showTab('datasheet'); } else { showTab('guide'); }
+
+    // Buttons
+    document.getElementById('printBtn').addEventListener('click', () => window.print());
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'light' ? 'dark' :
+                   html.getAttribute('data-theme') === 'dark' ? 'auto' : 'light';
+      html.setAttribute('data-theme', next);
+    });
+
+    // Offer a downloadable copy of this page
+    document.getElementById('downloadHtml').addEventListener('click', (e) => {
+      e.currentTarget.href = URL.createObjectURL(new Blob([document.documentElement.outerHTML], { type: 'text/html' }));
+    });
+  </script>
+</body>
+</html>
